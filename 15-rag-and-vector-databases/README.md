@@ -4,23 +4,24 @@ This lesson explains retrieval augmented generation and vector search.
 
 ## Re-ranking logic
 
-The retrieval example should iterate over valid document indices without reusing the loop variable incorrectly.
+The retrieval example should iterate over valid document indices without reusing the loop variable incorrectly. Retrieve only the number of results needed, access each DataFrame row once, and use the distances returned by the nearest-neighbor search rather than looking them up in a separate column.
 
 ```python
 # Find the most similar documents
-distances, indices = nbrs.kneighbors([query_vector])
+ distances, indices = nbrs.kneighbors([query_vector], n_neighbors=3)
 
 # Print the most similar documents
-for i in range(min(3, len(indices[0]))):
-    index = indices[0][i]
-    try:
-        print(f"Document {i + 1}:")
-        print(f"  Chunk: {flattened_df['chunks'].iloc[index]}")
-        print(f"  Path: {flattened_df['path'].iloc[index]}")
-        print(f"  Distance: {flattened_df['distances'].iloc[index]}\n")
-    except IndexError:
-        print(f"Index {index} not found in DataFrame")
+result_count = min(len(indices[0]), len(distances[0]), len(flattened_df))
+for rank in range(result_count):
+    index = int(indices[0][rank])
+    row = flattened_df.iloc[index]
+    print(f"Document {rank + 1}:")
+    print(f"  Chunk: {row['chunks']}")
+    print(f"  Path: {row['path']}")
+    print(f"  Distance: {distances[0][rank]}\n")
 ```
+
+> Keep document embeddings and the nearest-neighbor index available between queries. Rebuilding them for every request adds unnecessary latency and compute cost.
 
 ## Valid model example
 
@@ -45,3 +46,5 @@ response = client.responses.create(
 - Store metadata for filtering and traceability.
 - Validate index ranges before accessing rows.
 - Prefer explicit error handling around retrieval results.
+- Request only the number of nearest neighbors needed by the application.
+- Compute embeddings and build the search index during ingestion, not for each user query.
