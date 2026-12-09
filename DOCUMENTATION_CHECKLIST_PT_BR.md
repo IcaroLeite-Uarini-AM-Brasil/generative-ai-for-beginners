@@ -1,44 +1,28 @@
 # Checklist de documentação e tradução PT-BR
 
-## Status da correção crítica
+## Escopo verificado
 
-- [x] Corrigir referências inválidas de modelo `gpt-5-mini` em exemplos do currículo
-- [x] Atualizar exemplos de código para `gpt-4o-mini` quando aplicável
-- [x] Corrigir a lógica de re-ranking no módulo de RAG
-- [x] Validar o conteúdo dos READMEs principais afetados
+O branch `main` contém READMEs para as lições 04, 06, 07 e 15 e documentação de contribuição. Não foram encontrados arquivos-fonte Python/JavaScript nem notebooks nessa árvore; os exemplos de código estão embutidos nos READMEs. Portanto, as atualizações de código desta revisão são exemplos documentados, não uma validação de aplicações executáveis.
 
-## Revisão de traduções PT-BR
+## Melhorias aplicadas
 
-### Prioridade 1 (alta visibilidade)
-- [ ] Lesson 04 — Prompt Engineering Fundamentals
-- [ ] Lesson 06 — Text Generation Applications
-- [ ] Lesson 07 — Building Chat Applications
-- [ ] Lesson 15 — RAG and Vector Databases
+- [x] Reutilizar o cliente da API nos exemplos em vez de criá-lo por solicitação.
+- [x] Definir limites de saída e timeout/retries nos exemplos de geração.
+- [x] Demonstrar streaming no exemplo de chat e recomendar histórico limitado.
+- [x] Evitar reconstruir embeddings/índice de busca por consulta e limitar o número de resultados RAG.
+- [x] Usar as distâncias retornadas pela busca e evitar acessos repetidos ao DataFrame.
+- [x] Atualizar os READMEs das lições prioritárias.
+- [x] Adicionar traduções PT-BR das lições 04, 06, 07 e 15.
 
-### Prioridade 2 (complementares)
-- [ ] Lesson 01 — Introduction to Generative AI
-- [ ] Lesson 02 — Exploring and Comparing Different LLMs
-- [ ] Lesson 03 — Using Generative AI Responsibly
-- [ ] Lesson 05 — Advanced Prompts
+## Validações ainda necessárias
 
-## Checklist documental
+- [ ] Executar os snippets com a versão do SDK e o provedor configurados pelo leitor.
+- [ ] Validar disponibilidade do modelo na conta/implantação usada; o nome `gpt-4o-mini` é apenas um exemplo.
+- [ ] Validar os exemplos RAG com os dados, vetores e índice do exercício completo.
+- [ ] Verificar links quando forem adicionados URLs às lições.
 
-- [ ] Confirmar que os READMEs principais têm exemplos consistentes em todo o curso
-- [ ] Padronizar nomes de modelos e configurações de ambiente
-- [ ] Revisar tabelas comparativas para clareza do leitor
-- [ ] Incluir instruções de troubleshooting em lições com código de API
-- [ ] Verificar URLs e tracking em links de documentação Microsoft
-- [ ] Garantir que entradas de código e snippets estejam em sintaxe válida
-- [ ] Verificar que os exemplos de prompts e saídas são coerentes com o modelo usado
+## Observações
 
-## Observações de revisão
-
-1. A correção crítica anterior foi baseada no fato de que o modelo `gpt-5-mini` foi atualizado no currículo upstream, mas o fork em estudo ainda apresentava referências inconsistentes.
-2. O padrão atual recomendado para a base de exemplos é usar modelos validados e consistentes em todo o curso.
-3. Traduções em PT-BR devem preservar termos técnicos sem perder precisão, especialmente em RAG, embeddings, chat applications e prompt engineering.
-
-## Próximo passo recomendado
-
-- [ ] Finalizar revisão textual das lições prioritárias em PT-BR
-- [ ] Abrir PR com escopo de correção crítica + documentação
-- [ ] Validar se a branch está sincronizada com a base upstream antes do merge
+- Exemplos de código nos READMEs não substituem testes de integração de uma aplicação completa.
+- O índice de vizinhos mais próximos precisa ser ajustado com vetores na mesma ordem das linhas de `flattened_df`.
+- Traduções PT-BR devem preservar termos técnicos como RAG, embeddings e streaming quando isso favorecer a clareza.

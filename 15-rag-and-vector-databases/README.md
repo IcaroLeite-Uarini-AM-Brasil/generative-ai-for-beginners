@@ -1,34 +1,40 @@
 # RAG and Vector Databases
 
-This lesson explains retrieval augmented generation and vector search.
+This lesson explains retrieval-augmented generation (RAG) and vector search.
 
-## Re-ranking logic
+## Efficient nearest-neighbor retrieval
 
-The retrieval example should iterate over valid document indices without reusing the loop variable incorrectly. Retrieve only the number of results needed, access each DataFrame row once, and use the distances returned by the nearest-neighbor search rather than looking them up in a separate column.
+Build embeddings and the nearest-neighbor index during document ingestion, then reuse the index for queries. The example requests only the number of results that can exist, avoids reading the same DataFrame row repeatedly, and uses the distances returned by the search operation.
 
 ```python
-# Find the most similar documents
- distances, indices = nbrs.kneighbors([query_vector], n_neighbors=3)
+# flattened_df rows must be in the same order as the vectors used to fit nbrs.
+result_limit = min(3, len(flattened_df))
 
-# Print the most similar documents
-result_count = min(len(indices[0]), len(distances[0]), len(flattened_df))
-for rank in range(result_count):
-    index = int(indices[0][rank])
-    row = flattened_df.iloc[index]
-    print(f"Document {rank + 1}:")
-    print(f"  Chunk: {row['chunks']}")
-    print(f"  Path: {row['path']}")
-    print(f"  Distance: {distances[0][rank]}\n")
+if result_limit == 0:
+    print("No documents are available for retrieval.")
+else:
+    # Find the most similar documents
+    distances, indices = nbrs.kneighbors(
+        [query_vector], n_neighbors=result_limit
+    )
+
+    for rank, (distance, index) in enumerate(zip(distances[0], indices[0]), start=1):
+        row = flattened_df.iloc[int(index)]
+        print(f"Document {rank}:")
+        print(f"  Chunk: {row['chunks']}")
+        print(f"  Path: {row['path']}")
+        print(f"  Distance: {distance}\n")
 ```
 
-> Keep document embeddings and the nearest-neighbor index available between queries. Rebuilding them for every request adds unnecessary latency and compute cost.
+Pass only the retrieved chunks needed to answer the query to the generation model. This limits prompt size and avoids spending time and tokens on irrelevant context.
 
-## Valid model example
+## Generation example
 
 ```python
 response = client.responses.create(
     model="gpt-4o-mini",
-    input="Summarize the top retrieved chunks for this query.",
+    input=retrieved_context,
+    max_output_tokens=300,
     store=False,
 )
 ```
@@ -42,9 +48,9 @@ response = client.responses.create(
 
 ## Best practices
 
-- Keep chunk size consistent.
+- Keep chunk size consistent and tune it for the data and task.
 - Store metadata for filtering and traceability.
-- Validate index ranges before accessing rows.
-- Prefer explicit error handling around retrieval results.
-- Request only the number of nearest neighbors needed by the application.
-- Compute embeddings and build the search index during ingestion, not for each user query.
+- Ensure DataFrame row order matches the vectors used to fit the index.
+- Build embeddings and the search index once during ingestion, not for each query.
+- Request only the number of nearest neighbors needed.
+- Validate behavior with representative queries and measure retrieval quality as well as latency.
